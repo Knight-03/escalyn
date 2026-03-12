@@ -1,0 +1,34 @@
+
+const { addShutdownHandler, Shutdown } = require('./src/shutdown');
+const { healthCheck } = require('./src/health-check');
+const { ErrorTracker } = require('./src/error');
+
+class ShutdownHelper {
+    constructor(config = {}) {
+        this.apiConfig = config
+        this.apiConfig.development = config.development || false
+    }
+
+    async shutdown(config) {
+        return new Shutdown(config, this.apiConfig);
+    }
+
+    async healthCheck(config) {
+        return healthCheck(config, this.apiConfig);
+    }
+
+    async serverError(config) {
+        const errorTracker = new ErrorTracker(config, this.apiConfig);
+        return errorTracker.errTrackerMiddleware();
+    }
+
+    async serverlessError(config) {
+        return new ErrorTracker(config, this.apiConfig);
+    }
+}
+
+module.exports = {
+    ShutdownHelper,
+    shutdownHandlerFn: addShutdownHandler
+};
+
